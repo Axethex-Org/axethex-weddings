@@ -57,6 +57,8 @@ def openrouter_model(
         timeout=MODEL_SECONDS,
         max_retries=1,
         http_client=http_client,
+        # No provider lists this option, and we accept only those that take them all.
+        disabled_params={"parallel_tool_calls": None},
         extra_body={
             "provider": {
                 "zdr": True,

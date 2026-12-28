@@ -322,9 +322,20 @@ def outbox_json() -> list[dict[str, str]]:
     return store.outbox
 
 
+# What every private provider of the model takes, from OpenRouter's own list, and what
+# OpenRouter reads itself. With `require_parameters`, it refuses anything else.
+TAKEN = {
+    *("include_reasoning", "reasoning", "reasoning_effort", "response_format"),
+    *("structured_outputs", "tool_choice", "tools", "verbosity"),
+    *("messages", "model", "plugins", "provider", "stream", "usage"),
+}
+
+
 @app.post("/openrouter/chat/completions")
 def chat(body: dict[str, Any]) -> dict[str, Any]:
     """Answer as a model would."""
+    if body.get("provider", {}).get("require_parameters") and set(body) - TAKEN:
+        raise HTTPException(404, "No endpoints found that can handle the parameters.")
     if mode["openrouter"] != "ok" or "[offline]" in str(body["messages"]):
         raise refuse(503, "down", "The stand-in is pretending to be down")
     provider = body.get("provider", {})
