@@ -234,17 +234,20 @@ def _take(db: sa.Connection, me: Membership, review: Row, decision: Decision) ->
     change_detail(db, me, detail, detail["version"], values)
 
 
-def _open(db: sa.Connection, token: str) -> Row:
-    """Return the request that a link opens."""
-    row = one(
-        db,
+def _open(db: sa.Connection, token: str, *, change: bool = False) -> Row:
+    """Return the request that a link opens.
+
+    A change waits for any other change to the same wedding.
+    """
+    query = (
         sa.select(review_requests, wedding_name.label("wedding_name"))
         .join(weddings, weddings.c.id == review_requests.c.wedding_id)
         .where(
             review_requests.c.token_hash == hashed(token),
             weddings.c.deleted_at.is_(None),
-        ),
+        )
     )
+    row = one(db, query.with_for_update(of=weddings) if change else query)
     if not row:
         raise Problem(404, "bad_link", "This link isn't right.")
     if row["revoked_at"]:
@@ -286,7 +289,7 @@ def open_review(link: ReviewToken, request: Request, db: Db) -> ReviewPage:
 def answer_review(new: LinkReview, request: Request, db: Db) -> None:
     """Answer about one ceremony. Answering again replaces what's still waiting."""
     limit("review-page", client_ip(request), 60, 60)
-    asked = _open(db, new.token)
+    asked = _open(db, new.token, change=True)
     if new.ceremony_id not in asked["ceremony_ids"]:
         raise not_found("ceremony")
     ceremony = one(db, sa.select(ceremonies).where(ceremonies.c.id == new.ceremony_id))

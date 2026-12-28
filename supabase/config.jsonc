@@ -1,0 +1,45 @@
+{
+  // The live project's settings. Push them with `supabase config push`, as
+  // docs/runbooks/HOSTING.md explains. Anything not named here is left as it is.
+  "project_id": "axethex-weddings",
+
+  // Browsers never read tables directly, so that door stays shut.
+  "api": { "enabled": false },
+
+  "auth": {
+    "site_url": "https://weddings.axethex.com",
+    "additional_redirect_urls": ["https://weddings.axethex.com/**"],
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 8,
+    "rate_limit": { "email_sent": 30 },
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "double_confirm_changes": true,
+      "max_frequency": "1m",
+      "otp_expiry": 3600,
+      "smtp": {
+        "enabled": true,
+        "host": "smtp.resend.com",
+        "port": 465,
+        "user": "resend",
+        "pass": "env(RESEND_SUPABASE_KEY)",
+        "admin_email": "weddings@mail.axethex.com",
+        "sender_name": "AxeThex Weddings"
+      },
+      // These lead to a page with a button. Supabase's own links work as soon as they
+      // are opened, so an email scanner could use one up first.
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your email address",
+          "content_path": "./supabase/templates/confirm.html"
+        },
+        "recovery": {
+          "subject": "Choose a new password",
+          "content_path": "./supabase/templates/reset.html"
+        }
+      }
+    }
+  }
+}

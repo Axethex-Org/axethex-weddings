@@ -12,6 +12,8 @@ OPENROUTER_URL = "https://openrouter.ai/api/v1"
 HOSTED = ("staging", "production")
 # Enough to explore a wedding several times. Change it once real costs are known.
 HOSTED_AI_REQUESTS = 25
+# These two are all that protect guests' links and the regular jobs.
+SHORTEST_SECRET = 32
 NEEDED = (
     "DATABASE_URL",
     "OPENROUTER_API_KEY",
@@ -96,6 +98,13 @@ def load() -> Settings:
     missing = [name for name in needed if not os.getenv(name)]
     if environment in HOSTED and missing:
         raise RuntimeError(f"Set these before running {environment}: {missing}")
+    short = [
+        name
+        for name in ("LINK_SECRET", "CRON_SECRET")
+        if 0 < len(os.getenv(name) or "") < SHORTEST_SECRET
+    ]
+    if environment in HOSTED and short:
+        raise RuntimeError(f"Use at least {SHORTEST_SECRET} characters for: {short}")
     openrouter_key = os.getenv("OPENROUTER_API_KEY")
     standins = os.getenv("STANDINS_URL") or STANDINS_URL
     app_url = (os.getenv("APP_URL") or "http://localhost:4300").rstrip("/")

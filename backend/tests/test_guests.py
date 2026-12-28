@@ -2,16 +2,19 @@
 
 import csv
 import io
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import sqlalchemy as sa
+from fastapi.testclient import TestClient
 
 from backend.db import engine, now
 from backend.erase import erase
 from backend.guests import tidy_phone
+from backend.main import app
 from backend.tables import (
     approvals,
     events,
@@ -22,7 +25,7 @@ from backend.tables import (
     shares,
     weddings,
 )
-from backend.tests.conftest import Family, Someone
+from backend.tests.conftest import API, Family, Someone
 
 
 def _guest() -> Someone:
@@ -454,3 +457,16 @@ def test_a_deleted_wedding_is_erased_completely(family: Family) -> None:
         if "wedding_id" in table.c:
             assert _rows(table, family.wedding) == 0, table.name
     assert _rows(approvals, family.wedding) == 0
+
+
+def test_two_taps_on_send_make_one_reply(family: Family) -> None:
+    event, _, token = _shared(family)
+    body = {"token": token, **_answer(event)}
+
+    def reply(_: int) -> int:
+        client = TestClient(app, raise_server_exceptions=False)
+        return client.post(f"{API}/rsvp/reply", json=body).status_code
+
+    with ThreadPoolExecutor(8) as people:
+        assert set(people.map(reply, range(24))) == {200}
+    assert _rows(rsvps, family.wedding) == 1

@@ -1,10 +1,10 @@
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { Api } from '../../core/api';
 import { copyText, whatsappLink } from '../../core/copy';
 import { dayOf } from '../../core/dates';
-import { Sender } from '../../core/form';
+import { Sender, startingWith } from '../../core/form';
 import type { Ceremony, ReviewLink, ReviewRequest } from '../../core/models';
 import { load } from '../../core/loaded';
 import { Notices } from '../../core/notices';
@@ -104,7 +104,7 @@ export class AskElder {
   protected readonly name = signal('');
   protected readonly language = signal<'en' | 'hi'>('en');
   /** Start with the ceremonies that still have questions. */
-  protected readonly chosen = linkedSignal(() =>
+  protected readonly chosen = startingWith(() =>
     this.ceremonies()
       .filter((each) => each.details.some((detail) => detail.state !== 'confirmed'))
       .map((each) => each.id),

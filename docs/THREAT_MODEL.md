@@ -45,7 +45,7 @@ Member's browser ──(6)── WhatsApp
 | An ID from another wedding is used inside one's own | Every row is looked up together with its wedding | Yes |
 | A contributor reads the guest list | The API refuses it, and gives only totals | Yes, in the API and a browser |
 | A removed member keeps reading from an open page | Membership is checked on each request | Yes |
-| Someone asks Supabase for the tables with the public key | Row-level security is on for every table, with no policies and no grants | No: it applies only on PostgreSQL, which hasn't been tried |
+| Someone asks Supabase for the tables with the public key | Row-level security is on for every table, with no policies and no grants | Yes, on PostgreSQL |
 | A stolen device stays signed in | Members can end a session from their profile | Yes |
 
 ### Links
@@ -98,12 +98,14 @@ Member's browser ──(6)── WhatsApp
 | Logs or error reports hold personal content | Logs keep a fixed list of fields. Error reports leave out messages, requests and users | Yes, but not with a real Sentry account |
 | Huge or endless requests | Over 1 MB is refused, and a hosted site takes 1,200 a minute from one address | Yes |
 | A stranger starts the regular jobs | They need a long secret | Yes |
+| Two changes at the same moment damage a reply or a list | Changes to one wedding wait for each other | Yes, on PostgreSQL |
+| A hosted site starts with a missing or guessable secret | It refuses to start | Yes |
 | Invitations by email are used as spam | 20 a day for each person and 60 overall | Yes, apart from the overall limit |
 | A key is committed by accident | `.env` is ignored, and CI scans the history | CI hasn't run yet |
 
 ## 4. Known gaps
 
 - Rate limits are kept in memory. They reset when the app restarts, and several copies each count alone. AI and email limits are in the database.
-- Nothing here has been tried against a real PostgreSQL, Supabase, OpenRouter, Sentry or email account.
-- There are no backups beyond what the database host keeps, and restoring one hasn't been tried.
+- Nothing here has been tried against a real Supabase, OpenRouter, Sentry or email account.
+- The nightly backup has to be [turned on](runbooks/HOSTING.md#6-backups), and restoring one hasn't been tried.
 - No independent security review or penetration test has been done.

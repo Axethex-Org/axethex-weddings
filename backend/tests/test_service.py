@@ -7,11 +7,12 @@ from typing import Any
 
 import pytest
 import sentry_sdk
+import sqlalchemy as sa
 from fastapi.testclient import TestClient
 from sentry_sdk.envelope import Envelope
 from sentry_sdk.transport import Transport
 
-from backend import error_tracking, guard, jobs, main, members
+from backend import config, error_tracking, guard, jobs, main, members
 from backend.config import settings
 from backend.db import engine, now
 from backend.main import app
@@ -96,6 +97,23 @@ def test_an_elders_link_runs_out(family: Family) -> None:
     assert reply.status_code == 410
 
 
+def test_a_hosted_site_refuses_settings_that_are_missing_or_weak(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("VERCEL", "1")
+    with pytest.raises(RuntimeError, match="CRON_SECRET"):
+        config.load()
+    for name in config.NEEDED_SERVERLESS:
+        monkeypatch.setenv(name, "x" * 32)
+    monkeypatch.setenv("LINK_SECRET", "guessable")
+    with pytest.raises(RuntimeError, match="at least 32") as refused:
+        config.load()
+    assert "guessable" not in str(refused.value)
+    monkeypatch.setenv("LINK_SECRET", "x" * 32)
+    assert config.load().hosted
+
+
 class Kept(Transport):
     """Keeps what would have been sent to Sentry."""
 
@@ -121,3 +139,13 @@ def test_error_reports_leave_out_what_people_wrote() -> None:
         sentry_sdk.init()
     assert "ValueError" in str(kept.sent)
     assert "The Example family" not in str(kept.sent)
+
+
+@pytest.mark.skipif(engine.dialect.name == "sqlite", reason="needs PostgreSQL")
+def test_every_table_is_locked_against_supabases_own_api() -> None:
+    unlocked = """
+        select relname from pg_class where relkind = 'r' and not relrowsecurity
+        and relnamespace = current_schema()::regnamespace
+    """
+    with engine.begin() as db:
+        assert db.scalars(sa.text(unlocked)).all() == []

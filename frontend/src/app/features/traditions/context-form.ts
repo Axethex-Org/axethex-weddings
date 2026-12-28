@@ -1,8 +1,8 @@
-import { Component, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { Api } from '../../core/api';
-import { Sender } from '../../core/form';
+import { Sender, startingWith } from '../../core/form';
 import type { TraditionContext, Traditions } from '../../core/models';
 import { Notices } from '../../core/notices';
 import { Dialog } from '../../shared/dialog';
@@ -100,8 +100,8 @@ export class ContextForm {
   private readonly notices = inject(Notices);
   protected readonly places = PLACES;
   protected readonly sender = new Sender();
-  protected readonly words = linkedSignal<Words>(() => this.context());
-  protected readonly known = linkedSignal(() => this.context().known_ceremonies.join(', '));
+  protected readonly words = startingWith<Words>(() => this.context());
+  protected readonly known = startingWith(() => this.context().known_ceremonies.join(', '));
 
   protected set(key: keyof Words, value: string): void {
     this.words.update((words) => ({ ...words, [key]: value }));

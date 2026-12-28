@@ -1,8 +1,8 @@
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { Api } from '../../core/api';
-import { Sender } from '../../core/form';
+import { Sender, startingWith } from '../../core/form';
 import type { Calendar, Ceremony, WeddingEvent } from '../../core/models';
 import { Notices } from '../../core/notices';
 import { Dialog } from '../../shared/dialog';
@@ -90,18 +90,18 @@ export class EventForm {
   protected readonly zones = [
     ...new Set([...Intl.supportedValuesOf('timeZone'), 'Asia/Kolkata', 'UTC']),
   ].sort();
-  protected readonly ceremony = linkedSignal(() => this.event()?.ceremony_id ?? this.startWith());
-  protected readonly title = linkedSignal(() => this.event()?.title ?? this.nameOf(this.startWith()));
-  protected readonly date = linkedSignal(() => this.event()?.date ?? '');
-  protected readonly start = linkedSignal(() => this.event()?.start_time?.slice(0, 5) ?? '');
-  protected readonly end = linkedSignal(() => this.event()?.end_time?.slice(0, 5) ?? '');
-  protected readonly place = linkedSignal(() => this.event()?.place ?? '');
-  protected readonly address = linkedSignal(() => this.event()?.address ?? '');
-  protected readonly notes = linkedSignal(() => this.event()?.notes ?? '');
-  protected readonly zone = linkedSignal(
+  protected readonly ceremony = startingWith(() => this.event()?.ceremony_id ?? this.startWith());
+  protected readonly title = startingWith(() => this.event()?.title ?? this.nameOf(this.startWith()));
+  protected readonly date = startingWith(() => this.event()?.date ?? '');
+  protected readonly start = startingWith(() => this.event()?.start_time?.slice(0, 5) ?? '');
+  protected readonly end = startingWith(() => this.event()?.end_time?.slice(0, 5) ?? '');
+  protected readonly place = startingWith(() => this.event()?.place ?? '');
+  protected readonly address = startingWith(() => this.event()?.address ?? '');
+  protected readonly notes = startingWith(() => this.event()?.notes ?? '');
+  protected readonly zone = startingWith(
     () => this.event()?.time_zone ?? this.store.wedding.value()?.time_zone ?? 'Asia/Kolkata',
   );
-  protected readonly confirmed = linkedSignal(() => this.event()?.status === 'confirmed');
+  protected readonly confirmed = startingWith(() => this.event()?.status === 'confirmed');
   private readonly path = computed(() => `${this.store.path}/events`);
 
   private nameOf(id: string): string {

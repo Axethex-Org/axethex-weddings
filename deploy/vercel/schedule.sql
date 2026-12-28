@@ -2,7 +2,7 @@
 -- only once a day, so Supabase asks the app instead. Times are in UTC.
 --
 -- First, under Integrations, turn on Cron and Vault, and add a Vault secret named
--- weddings_cron with the same value as CRON_SECRET. Then change the address below.
+-- weddings_cron with the same value as CRON_SECRET.
 -- It's safe to run this again: each schedule replaces the one with its name.
 
 create extension if not exists pg_net;
@@ -11,7 +11,7 @@ create or replace function public.ask_weddings(job text) returns bigint
 language sql security invoker set search_path = ''
 as $$
   select net.http_post(
-    url := 'https://weddings.example.com/api/v1/jobs/' || job,
+    url := 'https://weddings.axethex.com/api/v1/jobs/' || job,
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'Authorization', 'Bearer ' || (

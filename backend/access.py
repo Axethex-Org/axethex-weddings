@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
 import sqlalchemy as sa
-from fastapi import Depends
+from fastapi import Depends, Request
 
 from backend.auth import SignedIn
 from backend.db import Db, Row, one
@@ -31,10 +31,13 @@ class Membership:
         return self.role in ("organiser", "coordinator")
 
 
-def member(wedding_id: str, user: SignedIn, db: Db) -> Membership:
-    """Return someone's place in a wedding, or 'not found' if they have none."""
-    row = one(
-        db,
+def member(wedding_id: str, user: SignedIn, db: Db, request: Request) -> Membership:
+    """Return someone's place in a wedding, or 'not found' if they have none.
+
+    Changes to a wedding wait for each other, so two people can't undo or repeat
+    each other's work halfway. Reading never waits.
+    """
+    query = (
         sa.select(weddings, memberships.c.role)
         .join(memberships)
         .where(
@@ -42,8 +45,11 @@ def member(wedding_id: str, user: SignedIn, db: Db) -> Membership:
             weddings.c.deleted_at.is_(None),
             memberships.c.user_id == user.id,
             memberships.c.status == "active",
-        ),
+        )
     )
+    if request.method != "GET":
+        query = query.with_for_update(of=weddings)
+    row = one(db, query)
     if not row:
         raise not_found("wedding")
     return Membership(user_id=user.id, role=row["role"], wedding=row)

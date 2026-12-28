@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { type WritableSignal, linkedSignal, signal, untracked } from '@angular/core';
 import type { AbstractControl } from '@angular/forms';
 
 import { ApiError, explain } from './api';
@@ -23,6 +23,14 @@ export class Sender {
       this.busy.set(false);
     }
   }
+}
+
+/**
+ * A field that starts from something on the page, once. Pages refresh themselves while a
+ * form is open, and that must never undo what someone is typing.
+ */
+export function startingWith<T>(from: () => T): WritableSignal<T> {
+  return linkedSignal({ source: () => null, computation: () => untracked(from) });
 }
 
 /** Return the newer version when someone else saved first, or rethrow any other error. */

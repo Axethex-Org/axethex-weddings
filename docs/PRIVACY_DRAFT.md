@@ -39,7 +39,8 @@ We use no advertising and no analytics, and we don't collect anyone's location.
 | A deleted account | The sign-in goes at once, and the name becomes "Former member". What they added stays with the family |
 | The email address of someone invited as a member | Within a day of the invitation being used, turned off or running out |
 | Feedback | **To decide.** Today it is kept |
-| Backups, server logs and error reports | **To decide.** Depends on the plans chosen |
+| Backups | 14 days, once they are turned on |
+| Server logs and error reports | **To decide.** Depends on the plans chosen |
 
 The timed rows depend on a [daily job](runbooks/RUNNING.md#regular-jobs).
 
@@ -52,6 +53,7 @@ The timed rows depend on a [daily job](runbooks/RUNNING.md#regular-jobs).
 | OpenRouter, and the model provider it chooses | AI suggestions |
 | Exa, a search engine that OpenRouter uses | Web search, if allowed |
 | Resend, if it's chosen | Emails to members |
+| GitHub | Keeping nightly backups that it can't open |
 | Sentry | Error reports, without personal content |
 
 WhatsApp isn't our processor. A member's own WhatsApp opens with the household's number and message, and the member decides whether to send it.

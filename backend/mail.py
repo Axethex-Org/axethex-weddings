@@ -17,11 +17,12 @@ IMPLICIT_TLS = (465, 2465)
 PAGE = """\
 <!doctype html>
 <html lang="en">
-<body style="margin:0;background:#f4f9ff;color:#0b1e4b;
+<body style="margin:0;background:#fff8ec;color:#0b1e4b;
 font:16px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <div style="max-width:520px;margin:0 auto;padding:24px 16px">
-<p style="margin:0 0 16px;font-size:20px;font-weight:800">AxeThex Weddings</p>
-<div style="background:#ffffff;border:1px solid #dde7f5;border-radius:20px;
+<p style="margin:0 0 16px;font-size:20px;font-weight:800;
+color:#6e1a37">AxeThex Weddings</p>
+<div style="background:#ffffff;border:1px solid #efe0c8;border-radius:20px;
 padding:24px">
 <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">{heading}</h1>
 {lines}

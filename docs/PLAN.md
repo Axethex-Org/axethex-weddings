@@ -295,5 +295,5 @@ Three stages with a handful of families give strong stories, not statistics. The
 2. Ask someone fluent to read the Hindi.
 3. Use the app yourself, and review the decisions still marked as proposed.
 4. Choose the past wedding for Stage A.
-5. Put it on a staging site, so that CI, PostgreSQL, sign-in emails and WhatsApp on real phones can be tried. [RUNNING.md](runbooks/RUNNING.md#hosting) has the steps.
+5. Put it on a staging site, so that CI, PostgreSQL, sign-in emails and WhatsApp on real phones can be tried. [HOSTING.md](runbooks/HOSTING.md) has the steps.
 6. Give the lawyer [PRIVACY_DRAFT.md](PRIVACY_DRAFT.md), and have a person review [THREAT_MODEL.md](THREAT_MODEL.md).

@@ -176,17 +176,21 @@ def _expired(household: Row, events: list[Row]) -> bool:
     return now() > household["link_made_at"] + WITHOUT_DATES
 
 
-def _open(db: sa.Connection, token: str) -> tuple[Row, Row, GuestPage]:
-    """Return the household and wedding that a link opens, and the page it shows."""
+def _open(
+    db: sa.Connection, token: str, *, change: bool = False
+) -> tuple[Row, Row, GuestPage]:
+    """Return the household and wedding that a link opens, and the page it shows.
+
+    A change waits for any other change to the same wedding.
+    """
     household = one(
         db, sa.select(households).where(households.c.link_hash == hashed(token))
     )
-    wedding = household and one(
-        db,
-        sa.select(weddings).where(
-            weddings.c.id == household["wedding_id"], weddings.c.deleted_at.is_(None)
-        ),
+    query = sa.select(weddings).where(
+        weddings.c.id == (household["wedding_id"] if household else None),
+        weddings.c.deleted_at.is_(None),
     )
+    wedding = one(db, query.with_for_update() if change else query)
     if not household or not wedding:
         raise Problem(404, "bad_link", "This link isn't right.")
     if household["link_revoked_at"]:
@@ -219,7 +223,7 @@ def open_guest_invitation(link: GuestToken, request: Request, db: Db) -> GuestPa
 def reply_to_invitation(new: GuestReply, request: Request, db: Db) -> GuestPage:
     """Reply for your household, or change your reply until it closes."""
     limit("guest-page", client_ip(request), 60, 60)
-    household, wedding, shown = _open(db, new.token)
+    household, wedding, shown = _open(db, new.token, change=True)
     if not shown.can_reply:
         raise Problem(
             409, "replies_closed", "Replies have closed. Please call the family."

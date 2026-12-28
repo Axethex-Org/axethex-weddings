@@ -41,3 +41,8 @@ playwright-report/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Hosting tools
+.vercel/
+supabase/.temp/
+supabase/.branches/

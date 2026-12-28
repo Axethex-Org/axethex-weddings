@@ -41,14 +41,7 @@ No check calls a model or needs a network.
 
 ## Hosting
 
-This hasn't been tried yet. [.env.example](../../.env.example) explains each setting.
-
-1. Create a Supabase project that is separate from Trips, in Singapore.
-2. Create a Vercel project from this repository, and add the settings. `LINK_SECRET` is required.
-3. Run [schedule.sql](../../deploy/vercel/schedule.sql) in Supabase, to start the regular jobs.
-4. Choose a Supabase plan with backups, and practise restoring one before a real family joins.
-
-**Keep a copy of `LINK_SECRET` somewhere safe.** Changing or losing it stops every invitation link that was already shared.
+[HOSTING.md](HOSTING.md) covers Vercel, Supabase and Resend.
 
 ## Regular jobs
 

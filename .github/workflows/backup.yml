@@ -1,0 +1,35 @@
+# A nightly copy of the database, for hosts that can't make one, such as Vercel.
+# It does nothing until BACKUP_KEY is set. See docs/runbooks/HOSTING.md.
+name: Backup
+
+on:
+  schedule:
+    - cron: '30 19 * * *' # 1 in the morning, Indian time
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  database:
+    if: vars.BACKUP_KEY != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: backup
+    steps:
+      - run: sudo apt-get update --quiet && sudo apt-get install --yes --quiet age
+      # The copy holds guests' names and numbers, so it is locked before it's
+      # saved. Only the private key, which GitHub never sees, opens it.
+      - name: Copy and lock
+        shell: bash
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_KEY: ${{ vars.BACKUP_KEY }}
+          PGSSLMODE: require
+        run: |
+          set -euo pipefail
+          docker run --rm --env DATABASE_URL --env PGSSLMODE postgres:17 \
+            sh -c 'pg_dump --dbname="$DATABASE_URL" --format=custom --no-owner --schema=public --schema=auth' \
+            | age --recipient "$BACKUP_KEY" --output weddings.dump.age
+          test "$(stat --format=%s weddings.dump.age)" -gt 10000
+      - uses: actions/upload-artifact@v7
+        with:
+          { name: weddings-database, path: weddings.dump.age, retention-days: 14, if-no-files-found: error }

@@ -163,7 +163,13 @@ def read(db: sa.Connection, wedding_id: str, *where: Any) -> list[Ceremony]:
         db,
         sa.select(ceremony_details)
         .where(ceremony_details.c.ceremony_id.in_(ids))
-        .order_by(ceremony_details.c.position),
+        # What the family confirmed comes before other ideas about the same thing.
+        .order_by(
+            ceremony_details.c.position,
+            ceremony_details.c.state != "confirmed",
+            ceremony_details.c.confirmed_at,
+            ceremony_details.c.id,
+        ),
     ):
         details[detail["ceremony_id"]].append(detail)
     after: dict[str, list[str]] = {each: [] for each in ids}

@@ -22,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-Then open <http://localhost:4300>. Without an AI key, suggestions are made-up examples. [RUNNING.md](docs/runbooks/RUNNING.md) covers real suggestions, checks and hosting.
+Then open <http://localhost:4300>. Without an AI key, suggestions are made-up examples. [RUNNING.md](docs/runbooks/RUNNING.md) covers real suggestions and checks, and [HOSTING.md](docs/runbooks/HOSTING.md) covers going live.
 
 ## Pilot
 
@@ -43,7 +43,8 @@ AI explores each family's traditions from what it is told and asked for. Its ide
 | [CODE_STANDARDS.md](docs/CODE_STANDARDS.md) | Coding, testing, security and accessibility standards |
 | [PLAN.md](docs/PLAN.md) | Pilot scope, phases, acceptance criteria and risks |
 | [PROCESS.md](docs/PROCESS.md) | Workflow, decisions, reviews and releases |
-| [RUNNING.md](docs/runbooks/RUNNING.md) | Running, checking and hosting the app |
+| [RUNNING.md](docs/runbooks/RUNNING.md) | Running and checking the app |
+| [HOSTING.md](docs/runbooks/HOSTING.md) | Putting it on Vercel, and before inviting a family |
 | [THREAT_MODEL.md](docs/THREAT_MODEL.md) | What could go wrong, and what stops it |
 | [PRIVACY_DRAFT.md](docs/PRIVACY_DRAFT.md) | Facts for a lawyer to review |
 | [Decisions](docs/decisions/) | Why significant choices were made |

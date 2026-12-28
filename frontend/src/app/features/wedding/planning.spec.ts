@@ -130,6 +130,27 @@ describe('traditions', () => {
     });
   });
 
+  it('keeps what someone is typing when the page refreshes itself', async () => {
+    const api = weddingApi();
+    api.reply(`PUT ${W}/traditions/one`, api.replies.get(`GET ${W}/traditions`));
+    const screen = await Screen.open(`${W}/traditions`, api);
+    await screen.click("Tell us about Asha's side");
+    await screen.fill('Ceremonies you already know by name', 'Dawn, Dusk');
+    await screen.fill('Languages', 'Hindi');
+    const before = api.calls.length;
+    api.reply(`GET ${W}/revision`, { revision: 2 });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.waitFor(() => {
+      expect(api.calls.slice(before).some((call) => call.path === `${W}/traditions`)).toBe(true);
+    });
+    await screen.settle();
+    await screen.submit();
+    expect(api.sent(`PUT ${W}/traditions/one`)?.body).toMatchObject({
+      known_ceremonies: ['Dawn', 'Dusk'],
+      languages: 'Hindi',
+    });
+  });
+
   it('makes a link for an elder, and shows what they said beside the plan', async () => {
     const said = {
       id: 'r1',

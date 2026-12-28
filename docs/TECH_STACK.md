@@ -65,6 +65,7 @@ Copy rather than share a package for now. Consider a shared package when the sam
 ├── e2e/           # Playwright tests
 ├── standins/      # Local stand-ins for the services we use
 ├── deploy/        # Building on Vercel, and scheduled jobs
+├── supabase/      # The live project's settings and email templates
 └── docs/
 ```
 
@@ -105,6 +106,7 @@ No list of cultures or ceremonies is stored in the repository. AI explores them 
 - A ceremony detail stores its state (suggestion, to confirm or confirmed), its question if it is a placeholder, any links, and who confirmed it. Earlier versions are kept.
 - Tradition context is stored as the family wrote it. Nothing derived from it about identity is stored.
 - Links for members, reviewers and guests are three different kinds. One never works as another. Only a hash of each secret is stored. A guest's link can be rebuilt with a key that isn't in the database, as [decision 0003](decisions/0003-guest-links.md) explains.
+- Changes to one wedding wait for each other, so two at once can't collide. Reading never waits.
 - An approval keeps a copy of the words, the events and who is invited to each. Guests see that copy. Changing any of them, or a household's name, returns the invitation to draft.
 - A share records the household, the invitation version, who marked it and when. It isn't proof of delivery.
 - An event keeps its local date and time with its time zone, because that is what a family means by “6 pm in Patna”. Moments, such as when a reply came, are stored in UTC. Undecided dates are stored as undecided, not as a made-up day.
@@ -162,5 +164,5 @@ Never automate a personal WhatsApp account.
 | The model for Hindi drafts and translation | Phase 5 |
 | Whether Singapore hosting suits families in India, by legal review | Families outside the team join |
 | Hosting plan, if the product earns anything | Any income |
-| Backups. There is no job for them, so they depend on the database's plan | The first real wedding |
+| Trying a restore from the nightly [backup](runbooks/HOSTING.md#6-backups) | The first real wedding |
 | Panchang source and licence | After the pilot |
