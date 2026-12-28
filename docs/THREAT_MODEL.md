@@ -106,6 +106,6 @@ Member's browser ──(6)── WhatsApp
 ## 4. Known gaps
 
 - Rate limits are kept in memory. They reset when the app restarts, and several copies each count alone. AI and email limits are in the database.
-- Nothing here has been tried against a real Supabase, OpenRouter, Sentry or email account.
+- The live site has had only basic checks. Suggestions from the real model, and error reports, haven't been tried.
 - The nightly backup has to be [turned on](runbooks/HOSTING.md#6-backups), and restoring one hasn't been tried.
 - No independent security review or penetration test has been done.

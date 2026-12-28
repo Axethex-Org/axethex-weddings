@@ -10,7 +10,7 @@ It is an assistant. It doesn't replace elders, priests or other religious author
 
 ## Status
 
-The six-step pilot is built and runs on a laptop. No real family has used it, it isn't hosted, and its suggestions haven't been read with a real AI model. [PLAN.md](docs/PLAN.md#9-next-steps) lists what's left.
+The six-step pilot is live at <https://weddings.axethex.com>. No real family has used it, and nobody has read its suggestions from the real AI model yet. [PLAN.md](docs/PLAN.md#9-next-steps) lists what's left.
 
 ## Run it
 

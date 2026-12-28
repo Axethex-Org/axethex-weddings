@@ -1,6 +1,6 @@
 # Hosting AxeThex Weddings
 
-> Vercel runs the app, Supabase holds sign-in and the database, and Resend sends email: the same services as Trips, but with **a project and keys of its own for each**. No step has been run on the live accounts yet, so correct this page as you go.
+> Vercel runs the app, Supabase holds sign-in and the database, and Resend sends email: the same services as Trips, but with **a project and keys of its own for each**. Sections 2 to 5 were done on 28 December 2026, except connecting the repository to Vercel. Until that's done, releases are [made by hand](#8-living-with-it). Backups aren't on yet.
 
 ## 1. Before you start
 
@@ -34,7 +34,7 @@ Keep click and open tracking off, because it rewrites the secret links.
 1. Create the project in Singapore, next to the app. Leave the password out, so the tool asks for it and it stays out of your shell's history.
 
    ```sh
-   supabase projects create axethex-weddings --region ap-southeast-1
+   supabase projects create axethex-weddings --org-id <organisation> --region ap-southeast-1
    ```
 
 2. Preview the settings in [config.jsonc](../../supabase/config.jsonc), then push them. They set the address, email, templates and password rules, and close the public data API.
@@ -81,12 +81,12 @@ Keep click and open tracking off, because it rewrites the secret links.
 
    **`WEDDING_STARTERS` keeps the pilot invite-only.** It starts empty, so anyone who signs up can start a wedding, with 25 AI requests each. **Save `LINK_SECRET`:** if it's lost or changed, every invitation link already shared stops working.
 
-3. Connect the repository under Settings, Git. From then on, **every change to `main` goes live**, so protect `main` in GitHub and require its checks. Other branches aren't built.
+3. Install [Vercel's GitHub app](https://github.com/apps/vercel) on the organisation that owns the repository, for this repository only. Then connect it under Settings, Git. From then on, **every change to `main` goes live**, so protect `main` in GitHub and require its checks. Other branches aren't built.
 4. Deploy, then add the domain:
 
    ```sh
    vercel deploy --prod
-   vercel domains add weddings.axethex.com
+   vercel domains add weddings.axethex.com axethex-weddings
    ```
 
 5. Open `https://weddings.axethex.com/api/v1/health`. It should say `"database":"postgresql"`.
@@ -133,10 +133,10 @@ A backup can bring back guests who were erased. Run the erase job after any rest
 - [ ] Ask for suggestions. They come back, and read well.
 - [ ] Share an invitation from an iPhone and an Android phone, and reply to it.
 - [ ] `curl https://<ref>.supabase.co/rest/v1/households -H "apikey: <publishable key>"` prints an error.
-- [ ] This ends in `429`:
+- [ ] This ends in `429`. Vercel can run several copies of the app, and each counts to 60 alone:
 
   ```sh
-  for i in $(seq 65); do curl -s -o /dev/null -w '%{http_code} ' -H "X-Forwarded-For: 10.1.1.$i" \
+  for i in $(seq 90); do curl -s -o /dev/null -w '%{http_code} ' -H "X-Forwarded-For: 10.1.1.$i" \
     -H 'Content-Type: application/json' -d '{"token":"this-is-not-a-real-invitation"}' \
     https://weddings.axethex.com/api/v1/rsvp/open; done
   ```
@@ -148,7 +148,7 @@ A backup can bring back guests who were erased. Run the erase job after any rest
 
 | To | Do |
 | --- | --- |
-| Release | Merge to `main` |
+| Release | Merge to `main`. Before the repository is connected, run `vercel deploy --prod` from a clean copy of `main` |
 | Undo a release | Vercel, Deployments, the last good one, **Instant Rollback**. The database stays as it is |
 | Replace a key | Make a second one, change it in Vercel, redeploy, check, then delete the first. This doesn't work for `LINK_SECRET` |
 | Close the site | `vercel project pause axethex-weddings` |
