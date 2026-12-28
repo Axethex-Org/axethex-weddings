@@ -1,0 +1,15 @@
+*
+!package.json
+!package-lock.json
+!.npmrc
+!angular.json
+!tsconfig.json
+!.postcssrc.json
+!frontend
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!backend
+!agent
+**/__pycache__
+**/tests

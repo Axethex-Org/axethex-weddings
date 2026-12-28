@@ -1,0 +1,73 @@
+{
+  "name": "axethex-weddings",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "prepare": "lefthook install && playwright install chromium",
+    "dev": "concurrently -k -n standins,backend,frontend npm:dev:standins npm:dev:backend npm:dev:frontend",
+    "dev:standins": "uv run -m uvicorn standins.main:app --port 8120 --log-level warning",
+    "dev:backend": "uv run alembic upgrade head && uv run -m uvicorn backend.main:app --port 8110 --reload --reload-dir backend --reload-dir agent",
+    "dev:frontend": "ng serve",
+    "build": "ng build",
+    "types": "uv run -m backend.openapi && openapi-typescript frontend/openapi.json --default-non-nullable=false -o frontend/src/app/core/api-types.ts",
+    "format": "uv run ruff format && uv run ruff check --fix && prettier --write -u frontend e2e *.config.* *.json --log-level warn",
+    "check": "npm run build && concurrently --group npm:check:python npm:check:ts npm:e2e:run",
+    "check:python": "concurrently --group \"uv run ruff format --check\" \"uv run ruff check\" pyright \"uv run pytest -q\" \"uv run -m backend.openapi --check\"",
+    "check:ts": "concurrently --group \"prettier --check -u frontend e2e *.config.*\" \"eslint frontend e2e *.config.*\" \"tsc -p e2e\" \"ng test --no-watch --coverage\" npm:check:types",
+    "check:types": "openapi-typescript frontend/openapi.json --default-non-nullable=false -o frontend/src/app/core/api-types.ts --check",
+    "check:packages": "npm audit --omit=dev --audit-level=high && uv export --quiet --locked --no-dev --output-file .local/requirements.txt && uvx pip-audit --disable-pip --require-hashes --requirement .local/requirements.txt",
+    "e2e": "npm run build && playwright test",
+    "e2e:run": "playwright test",
+    "check:guide": "uv run -m agent.check"
+  },
+  "dependencies": {
+    "@angular/cdk": "^22.3.5",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@fontsource-variable/nunito": "^6.0.0",
+    "@fontsource/caveat-brush": "^6.0.0",
+    "@fontsource/poppins": "^6.0.0",
+    "@supabase/auth-js": "^2.121.0",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.8.1",
+    "uqr": "^0.1.2"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "angular-eslint": "^22.9.0",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-playwright": "^2.12.0",
+    "jsdom": "^31.3.0",
+    "lefthook": "^2.3.3",
+    "openapi-typescript": "^7.13.0",
+    "postcss": "^8.5.0",
+    "prettier": "^3.10.3",
+    "pyright": "^1.1.414",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
+  }
+}

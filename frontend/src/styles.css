@@ -1,0 +1,213 @@
+@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/nunito/wght-italic.css';
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource/caveat-brush';
+@import 'tailwindcss';
+
+/* Brand tokens, from docs/BRAND.md. */
+@theme {
+  --color-electric: #0b84ff;
+  --color-primary: #0a6ad6;
+  --color-primary-dark: #0754ad;
+  --color-primary-soft: #e3f1ff;
+  --color-coral: #ff6b6b;
+  --color-coral-dark: #c9333c;
+  --color-coral-soft: #ffe8e8;
+  --color-sunshine: #ffc83d;
+  --color-sunshine-soft: #fff3cf;
+  --color-mint: #34d399;
+  --color-mint-soft: #d8f8ea;
+  --color-violet: #6d4ce8;
+  --color-marigold: #f59322;
+  --color-marigold-soft: #ffe9cc;
+  --color-rose: #b83260;
+  --color-rose-soft: #fbe6ec;
+  --color-leaf: #2f7a4d;
+  --color-leaf-soft: #e2f1e6;
+  --color-maroon: #6e1a37;
+  --color-ivory: #fff8ec;
+  --color-ink: #0b1e4b;
+  --color-muted: #5a6785;
+  --color-surface: #ffffff;
+  --color-canvas: #fff8ec;
+  --color-line: #efe0c8;
+  --color-control: #7e8aa6;
+  --color-danger: #b3261e;
+  --font-sans: 'Poppins', system-ui, sans-serif;
+  --font-display: 'Nunito Variable', system-ui, sans-serif;
+  --font-script: 'Caveat Brush', 'Nunito Variable', cursive;
+  --radius-card: 1.5rem;
+  --radius-hero: 2rem;
+  --shadow-card: 0 1px 2px rgb(11 30 75 / 0.06), 0 10px 28px rgb(11 30 75 / 0.07);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-base leading-relaxed text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display leading-tight font-extrabold tracking-tight text-balance;
+  }
+  h1 {
+    @apply text-3xl font-black sm:text-4xl;
+  }
+  h2 {
+    @apply text-xl;
+  }
+  h3 {
+    @apply text-base;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  router-outlet {
+    display: none;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-control bg-surface px-5 py-2 text-center font-display font-extrabold text-ink transition-[color,background-color,border-color,box-shadow] hover:border-ink disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .button-main {
+    @apply border-primary bg-primary text-white shadow-md shadow-primary/25 hover:border-primary-dark hover:bg-primary-dark;
+  }
+  .button-sun {
+    @apply border-sunshine bg-sunshine text-ink shadow-md shadow-ink/20 hover:border-white hover:bg-white;
+  }
+  .button-clear {
+    @apply border-white bg-ink/40 text-white hover:border-white hover:bg-white hover:text-ink;
+  }
+  .button-danger {
+    @apply border-danger text-danger hover:border-danger hover:bg-danger hover:text-white;
+  }
+  .button-small {
+    @apply min-h-9 px-4 py-1 text-sm;
+  }
+  .button-icon {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink hover:bg-primary-soft disabled:opacity-40;
+  }
+  .link {
+    @apply font-semibold text-primary-dark underline decoration-primary/40 underline-offset-4 hover:decoration-primary-dark;
+  }
+  .link-light {
+    @apply text-white decoration-white/50 hover:decoration-white;
+  }
+  /* A garland in a line. */
+  .stripe {
+    @apply h-1.5;
+    background: linear-gradient(
+      90deg,
+      var(--color-marigold) 0 25%,
+      var(--color-rose) 25% 50%,
+      var(--color-sunshine) 50% 75%,
+      var(--color-leaf) 75%
+    );
+  }
+  .card {
+    @apply rounded-card border border-line/70 bg-surface p-5 shadow-card sm:p-6;
+  }
+  .card-link {
+    @apply transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg;
+  }
+  /* A soft square behind a sticker. */
+  .tile {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft;
+  }
+  .titled {
+    @apply flex items-center gap-2.5;
+  }
+  .field {
+    @apply flex flex-col gap-1.5 text-sm font-semibold;
+  }
+  .input {
+    @apply min-h-11 w-full rounded-xl border border-control bg-surface px-3.5 py-2 text-base font-normal text-ink placeholder:text-muted;
+  }
+  .hint {
+    @apply text-sm font-normal text-muted;
+  }
+  .choice {
+    @apply flex items-start gap-3 text-base font-normal;
+  }
+  .choice input {
+    @apply mt-1 size-5 shrink-0 accent-primary;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full bg-ivory px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-ink;
+  }
+  .problem {
+    @apply rounded-xl border border-danger bg-surface px-4 py-3 text-sm font-medium text-danger;
+  }
+  .stack {
+    @apply flex flex-col gap-4;
+  }
+  .row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  /* A framed panel with a scalloped top, like a festive doorway. */
+  .doorway {
+    @apply rounded-b-card;
+    mask:
+      radial-gradient(circle at 50% 100%, #000 69%, transparent 71%) 0 0 / 2.5rem 1.25rem round no-repeat,
+      linear-gradient(#000 0 0) 0 1.2rem / 100% 100% no-repeat;
+  }
+  .script {
+    @apply font-script leading-none;
+  }
+  /* Nunito has no Devanagari letters, and Devanagari needs more height. */
+  :lang(hi) {
+    @apply font-sans leading-loose;
+  }
+  h1:lang(hi),
+  h2:lang(hi),
+  h3:lang(hi),
+  .button:lang(hi) {
+    @apply font-sans leading-normal font-bold tracking-normal;
+  }
+  .ai {
+    @apply border-l-4 border-marigold bg-marigold-soft/40;
+  }
+  .ask {
+    @apply border-l-4 border-electric bg-primary-soft/60;
+  }
+  .ours {
+    @apply border-l-4 border-leaf bg-leaf-soft/60;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+  .card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
